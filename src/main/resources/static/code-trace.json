@@ -1,0 +1,68 @@
+{
+  "_doc": "TRACE hover：data-trace → traces[key].{entry,zh,chain}；entries／methods 字典必覆蓋、不可孤兒。結構對齊 TradingProtection／SagaTCC。CodeTraceMapTest 防漂移。",
+  "entries": {
+    "HTTP POST /api/v1/orders": "前台按「送出下單」：Header 冪等鍵 → 風控責任鏈 → 撮合 → 雙式過帳",
+    "HTTP GET /api/v1/accounts/{id}/snapshot": "前台按「重新整理」或快照卡：可用額度／成交拒絕／借貸平衡",
+    "HTTP POST /api/v1/demo/accounts": "前台按「50×500 併發」：開新帳戶後併發下單驗證 20 成 30 拒"
+  },
+  "methods": {
+    "com.trading.riskledger.order.OrderController#place": "REST 下單入口：讀冪等 Header，轉呼叫 OrderService",
+    "com.trading.riskledger.order.OrderService#placeOrder": "冪等短路後進入風控鏈與撮合／過帳",
+    "com.trading.riskledger.risk.PreTradeRiskGuard#evaluate": "事前風控責任鏈：冪等／肥手指／頻率／Hold",
+    "com.trading.riskledger.risk.chain.AtomicHoldRule#check": "原子預扣可用額度（memory／redis）",
+    "com.trading.riskledger.ledger.LedgerPostingService#postBuyFill": "買入成交：寫 journal＋借貸分錄",
+    "com.trading.riskledger.account.AccountController#snapshot": "帳戶快照：available 與借貸合計",
+    "com.trading.riskledger.account.DemoAccountController#open": "Demo 開戶：注入初始資金供併發演示"
+  },
+  "traces": {
+    "action:place": {
+      "entry": { "kind": "HTTP", "method": "POST", "path": "/api/v1/orders" },
+      "zh": "送出下單：風控通過才撮合過帳；拒絕回 HTTP 422",
+      "chain": [
+        "com.trading.riskledger.order.OrderController#place",
+        "com.trading.riskledger.order.OrderService#placeOrder",
+        "com.trading.riskledger.risk.PreTradeRiskGuard#evaluate",
+        "com.trading.riskledger.risk.chain.AtomicHoldRule#check",
+        "com.trading.riskledger.ledger.LedgerPostingService#postBuyFill"
+      ]
+    },
+    "action:refresh": {
+      "entry": { "kind": "HTTP", "method": "GET", "path": "/api/v1/accounts/{id}/snapshot" },
+      "zh": "重新整理帳戶快照與訂單列表",
+      "chain": [
+        "com.trading.riskledger.account.AccountController#snapshot"
+      ]
+    },
+    "action:concurrent": {
+      "entry": { "kind": "HTTP", "method": "POST", "path": "/api/v1/demo/accounts" },
+      "zh": "開新帳戶後 50 筆併發各 500，驗證約 20 成 30 拒",
+      "chain": [
+        "com.trading.riskledger.account.DemoAccountController#open",
+        "com.trading.riskledger.order.OrderController#place",
+        "com.trading.riskledger.risk.chain.AtomicHoldRule#check"
+      ]
+    },
+    "panel:snapshot": {
+      "entry": { "kind": "HTTP", "method": "GET", "path": "/api/v1/accounts/{id}/snapshot" },
+      "zh": "快照卡：可用額度／成交拒絕數／借貸平衡不變量",
+      "chain": [
+        "com.trading.riskledger.account.AccountController#snapshot"
+      ]
+    },
+    "panel:flow": {
+      "entry": { "kind": "NONE" },
+      "zh": "最近一筆 demoTrace（風控 hops）— 展示用，無獨立入口",
+      "chain": []
+    },
+    "status:FILLED": {
+      "entry": { "kind": "NONE" },
+      "zh": "風控通過並已過帳（結果狀態，非獨立入口）",
+      "chain": []
+    },
+    "status:REJECTED": {
+      "entry": { "kind": "NONE" },
+      "zh": "事前風控拒絕（HTTP 422；結果狀態）",
+      "chain": []
+    }
+  }
+}

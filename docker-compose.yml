@@ -1,0 +1,30 @@
+# fintech-core-risk-ledger — Postgres + Redis（一鍵起基礎設施）
+# 用法：docker compose up -d
+# 應用：SPRING_PROFILES_ACTIVE=docker .\gradlew.bat bootRun
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: risk-ledger-postgres
+    environment:
+      POSTGRES_DB: riskledger
+      POSTGRES_USER: risk
+      POSTGRES_PASSWORD: risk
+    ports:
+      - "5436:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U risk -d riskledger"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: risk-ledger-redis
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

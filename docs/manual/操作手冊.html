@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PreTradeRiskEngine 操作手冊</title>
+<style>
+:root{--bg:#0f1720;--card:#16212d;--line:#26384a;--fg:#e6edf3;--muted:#8b9cb3;--acc:#4da3ff;--red:#ff3b30}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 "Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:24px}a{color:var(--acc)}code{background:#0b1218;border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:.88em}
+header.cover{border-bottom:1px solid var(--line);margin-bottom:16px}header.cover h1{margin:.2em 0 0}.muted{color:var(--muted)}
+nav.toc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 20px;margin:16px 0}nav.toc ol ol{font-size:.92em}
+table.acc{border-collapse:collapse;width:100%;margin:8px 0 20px}table.acc td,table.acc th{border:1px solid var(--line);padding:6px 10px;text-align:left}
+#overview{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:20px 0}
+.ov-chapter{border:1px dashed var(--line);border-radius:10px;padding:10px 12px}.ov-ch-title{font-weight:700;margin-bottom:8px}
+.ov-steps{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.ov-arrow,.ov-down{color:var(--acc);font-weight:700;font-size:20px}.ov-down{text-align:center;line-height:1.6}
+.ov-node{display:flex;flex-direction:column;width:170px;background:#0b1218;border:1px solid var(--line);border-radius:8px;overflow:hidden;text-decoration:none;color:var(--fg);font-size:13px}
+.ov-node:hover{border-color:var(--acc)}.ov-node img{width:100%;height:96px;object-fit:cover;object-position:top}.ov-node span{padding:4px 8px}
+.ov-state{margin-top:14px;border:1px dashed var(--line);border-radius:10px;padding:10px 12px}
+.oc-grid{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.oc-start{background:#1e3a8a;border-radius:8px;padding:8px 14px;font-weight:700;text-align:center}
+.oc-ends{display:flex;gap:10px;flex-wrap:wrap}.oc{display:flex;flex-direction:column;min-width:190px;padding:8px 14px;border-radius:10px;text-decoration:none;color:#fff;font-size:13px}
+.oc b{font-size:15px}.oc-ok{background:#2f855a}.oc-warn{background:#b45309}
+.chapter>h2{border-left:5px solid var(--acc);padding-left:10px;margin-top:40px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:18px 0}
+.step h3{margin:0 0 4px}.step .no{display:inline-block;background:var(--acc);color:#04111f;border-radius:6px;padding:0 8px;margin-right:8px;font-size:.9em}
+.purpose{color:#c9d6e3}.shot img{width:100%;border:1px solid var(--line);border-radius:8px;display:block}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:860px){.cols{grid-template-columns:1fr}}
+h4{margin:12px 0 4px;color:var(--acc)}ol.callouts{list-style:none;padding-left:0}ol.callouts li{margin:6px 0;display:flex;gap:8px}
+.num{flex:none;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;font-size:13px;text-align:center;line-height:24px}
+.case{display:inline-block;background:#0b1218;border:1px solid var(--line);border-radius:999px;padding:0 10px;font-size:12px;margin:2px 0}
+details.trace{margin-top:10px;background:#0b1218;border:1px solid var(--line);border-radius:8px;padding:8px 12px}details.trace summary{cursor:pointer;font-weight:700}
+.tr-path{margin:8px 0}.tr-entry .tag{background:var(--acc);color:#04111f;border-radius:4px;padding:0 6px;margin-right:6px;font-size:12px}.zh{color:var(--muted);font-size:13px}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);margin-top:40px;padding-top:12px}
+</style></head><body><div class="wrap">
+<header class="cover"><h1>PreTradeRiskEngine 操作手冊</h1><p class="muted">交易前風控 → Atomic Hold → 雙式記帳（自動截圖產生）</p>
+<p class="muted">產生時間 2026/11/20 14:50:29 · 環境 <code>http://localhost:8096</code> · 截圖由 <code>docs/run-manual.ps1</code> 自動操作瀏覽器取得 · <a href="/">回 Dashboard</a></p></header>
+<h2>前置條件</h2><table class="acc"><tr><th>項目</th><th>值</th><th>說明</th></tr><tr><td>種子帳戶</td><td><code>DEMO-001</code></td><td>bootRun 後自動種子；可用額初始 10000</td></tr><tr><td>網址</td><td><code>http://localhost:8096/</code></td><td>Gradle bootRun（勿對 *Application 綠箭頭）</td></tr><tr><td>驗證</td><td><code>check.ps1</code></td><td>單元＋整合（含 CONC-001）不進本手冊</td></tr></table>
+<section id="overview"><h2>導覽圖</h2><p class="muted">依畫面使用順序排列；點任一縮圖跳到該步驟說明。</p><div class="ov-chapter"><div class="ov-ch-title">1. 開始：Demo 入口與教學導航</div><div class="ov-steps"><a class="ov-node" href="#step-overview"><img src="shots/01-overview.png" alt=""><span><b>1.1</b> 首頁全貌：Demo 入口與導航</span></a></div></div><div class="ov-down">↓</div><div class="ov-chapter"><div class="ov-ch-title">2. 下單：通過風控與肥手指拒絕</div><div class="ov-steps"><a class="ov-node" href="#step-place-ok"><img src="shots/02-place-ok.png" alt=""><span><b>2.1</b> Happy Path：AAPL 下單成交</span></a><span class="ov-arrow">→</span><a class="ov-node" href="#step-fat-finger"><img src="shots/03-fat-finger.png" alt=""><span><b>2.2</b> 肥手指拒絕：偏離 &gt; ±10%</span></a></div></div><div class="ov-down">↓</div><div class="ov-chapter"><div class="ov-ch-title">3. 觀察：快照、呼叫鏈、併發不變量</div><div class="ov-steps"><a class="ov-node" href="#step-snapshot"><img src="shots/04-snapshot.png" alt=""><span><b>3.1</b> 帳戶快照：借貸平衡不變量</span></a><span class="ov-arrow">→</span><a class="ov-node" href="#step-concurrent"><img src="shots/05-concurrent.png" alt=""><span><b>3.2</b> 50×500 併發：20 成 30 拒、餘額 0</span></a></div></div><div class="ov-state"><div class="ov-ch-title">一筆委託的兩種結局（本次實測；點卡片跳步驟）</div>
+    <div class="oc-grid"><span class="oc-start">POST /api/v1/orders<br>PreTrade Risk Guard</span><span class="ov-arrow">→</span><div class="oc-ends"><a class="oc oc-ok" href="#step-place-ok"><b>風控通過 FILLED</b><span>訂單 #2</span></a><a class="oc oc-warn" href="#step-fat-finger"><b>肥手指 422</b><span>rule=R_FAT_FINGER</span></a></div></div></div></section>
+<nav class="toc"><h2>目錄</h2><ol><li><a href="#ch-start">1. 開始：Demo 入口與教學導航</a><ol><li><a href="#step-overview">1.1 首頁全貌：Demo 入口與導航</a></li></ol></li><li><a href="#ch-trade">2. 下單：通過風控與肥手指拒絕</a><ol><li><a href="#step-place-ok">2.1 Happy Path：AAPL 下單成交</a></li><li><a href="#step-fat-finger">2.2 肥手指拒絕：偏離 &gt; ±10%</a></li></ol></li><li><a href="#ch-observe">3. 觀察：快照、呼叫鏈、併發不變量</a><ol><li><a href="#step-snapshot">3.1 帳戶快照：借貸平衡不變量</a></li><li><a href="#step-concurrent">3.2 50×500 併發：20 成 30 拒、餘額 0</a></li></ol></li></ol></nav>
+<section class="chapter" id="ch-start"><h2>1. 開始：Demo 入口與教學導航</h2>
+    <article class="step" id="step-overview">
+  <h3><span class="no">1.1</span>首頁全貌：Demo 入口與導航</h3>
+  <p class="purpose">一頁看懂入口：上面是可探測的教學／觀測捷徑，下面是下單與帳本不變量展示。</p>
+  <a class="shot" href="shots/01-overview.png" target="_blank"><img src="shots/01-overview.png" alt="首頁全貌：Demo 入口與導航" loading="lazy"></a>
+  <div class="cols">
+    <div><h4>畫面標註</h4><ol class="callouts"><li><span class="num">1</span>Demo 入口：教學／觀測按鈕（EOS 機制 6，先探測再開）</li><li><span class="num">2</span>操作手冊：新分頁開啟本手冊（截圖產物）</li><li><span class="num">3</span>UI Smoke：瀏覽器內跑 ORDER／SNAP 自動驗收</li><li><span class="num">4</span>Swagger／OpenAPI</li><li><span class="num">5</span>交易前台：下單表單、帳戶快照、demoTrace、訂單列表</li></ol></div>
+    <div><h4>操作步驟</h4><ol><li>開啟 http://localhost:8096/</li><li>確認 Demo 入口 health 為 UP</li><li>需要對照時點「操作手冊」</li></ol><h4>預期結果</h4><p>首頁載入；Demo 入口可見；種子帳戶 DEMO-001 已帶入表單。</p>
+      <h4>API／驗收案例</h4><p><code>GET /actuator/health、GET /api/v1/accounts/by-code/DEMO-001</code></p><p><span class="case">BOOT-001</span></p></div>
+  </div>
+  <details class="trace"><summary>背後程式（hover 呼叫鏈 <code>action:refresh</code>）</summary><p>重新整理帳戶快照與訂單列表</p>
+  <div class="tr-path"><div class="tr-entry"><span class="tag">入口</span><code>action:refresh</code><div class="zh">重新整理帳戶快照與訂單列表</div></div>
+  <ol><li><code>AccountController.snapshot</code><div class="zh">回傳 available 與借貸合計</div></li></ol></div></details>
+</article></section>
+<section class="chapter" id="ch-trade"><h2>2. 下單：通過風控與肥手指拒絕</h2>
+    <article class="step" id="step-place-ok">
+  <h3><span class="no">2.1</span>Happy Path：AAPL 下單成交</h3>
+  <p class="purpose">委託價在基準價 ±10% 內且餘額足夠：責任鏈通過 → 模擬全成 → 雙式記帳。</p>
+  <a class="shot" href="shots/02-place-ok.png" target="_blank"><img src="shots/02-place-ok.png" alt="Happy Path：AAPL 下單成交" loading="lazy"></a>
+  <div class="cols">
+    <div><h4>畫面標註</h4><ol class="callouts"><li><span class="num">1</span>送出下單（帶 X-Idempotency-Key）</li><li><span class="num">2</span>PROCESS FLOW：demoTrace hops（風控→撮合→過帳）</li><li><span class="num">3</span>帳戶快照：available／成交拒絕數／ledgerBalanced</li><li><span class="num">4</span>訂單列表出現 FILLED</li></ol></div>
+    <div><h4>操作步驟</h4><ol><li>標的 AAPL、數量 1、價格 180（或選單帶入基準價）</li><li>按「送出下單」</li><li>看 PROCESS FLOW 與快照</li></ol><h4>預期結果</h4><p>訂單 #2 狀態 FILLED；ledgerBalanced=true；available 減少名目金額。</p>
+      <h4>API／驗收案例</h4><p><code>POST /api/v1/orders（Header X-Idempotency-Key）→ 201 FILLED</code></p><p><span class="case">ORDER-001</span></p></div>
+  </div>
+  <details class="trace"><summary>背後程式（hover 呼叫鏈 <code>action:place</code>）</summary><p>送出下單：Header 冪等鍵 → 風控責任鏈 → 撮合 → 雙式過帳</p>
+  <div class="tr-path"><div class="tr-entry"><span class="tag">入口</span><code>action:place</code><div class="zh">送出下單：Header 冪等鍵 → 風控責任鏈 → 撮合 → 雙式過帳</div></div>
+  <ol><li><code>OrderController.place</code><div class="zh">REST 下單入口，轉呼叫 OrderService</div></li><li><code>OrderService.placeOrder</code><div class="zh">冪等短路後進入風控鏈與過帳</div></li><li><code>PreTradeRiskGuard.evaluate</code><div class="zh">依序執行冪等／肥手指／頻率／Hold</div></li><li><code>AtomicHoldRule.check</code><div class="zh">原子預扣可用額度</div></li><li><code>LedgerPostingService.postBuyFill</code><div class="zh">寫入 journal + 借貸分錄</div></li></ol></div></details>
+</article>
+<article class="step" id="step-fat-finger">
+  <h3><span class="no">2.2</span>肥手指拒絕：偏離 &gt; ±10%</h3>
+  <p class="purpose">事前風控零妥協：價格偏離過大直接 422，不進撮合與帳本。</p>
+  <a class="shot" href="shots/03-fat-finger.png" target="_blank"><img src="shots/03-fat-finger.png" alt="肥手指拒絕：偏離 &gt; ±10%" loading="lazy"></a>
+  <div class="cols">
+    <div><h4>畫面標註</h4><ol class="callouts"><li><span class="num">1</span>肥手指測試：價格改為基準價 ×1.25</li><li><span class="num">2</span>畫面提示 REJECT／R_FAT_FINGER</li></ol></div>
+    <div><h4>操作步驟</h4><ol><li>按「肥手指測試」</li><li>確認出現風控拒絕訊息</li></ol><h4>預期結果</h4><p>HTTP 422；ruleCode=R_FAT_FINGER；可用額不因本筆成功扣減。</p>
+      <h4>API／驗收案例</h4><p><code>POST /api/v1/orders → 422 ProblemDetail.ruleCode=R_FAT_FINGER</code></p><p><span class="case">ORDER-002</span> <span class="case">RISK-002</span></p></div>
+  </div>
+  <details class="trace"><summary>背後程式（hover 呼叫鏈 <code>action:place</code>）</summary><p>送出下單：Header 冪等鍵 → 風控責任鏈 → 撮合 → 雙式過帳</p>
+  <div class="tr-path"><div class="tr-entry"><span class="tag">入口</span><code>action:place</code><div class="zh">送出下單：Header 冪等鍵 → 風控責任鏈 → 撮合 → 雙式過帳</div></div>
+  <ol><li><code>OrderController.place</code><div class="zh">REST 下單入口，轉呼叫 OrderService</div></li><li><code>OrderService.placeOrder</code><div class="zh">冪等短路後進入風控鏈與過帳</div></li><li><code>PreTradeRiskGuard.evaluate</code><div class="zh">依序執行冪等／肥手指／頻率／Hold</div></li><li><code>AtomicHoldRule.check</code><div class="zh">原子預扣可用額度</div></li><li><code>LedgerPostingService.postBuyFill</code><div class="zh">寫入 journal + 借貸分錄</div></li></ol></div></details>
+</article></section>
+<section class="chapter" id="ch-observe"><h2>3. 觀察：快照、呼叫鏈、併發不變量</h2>
+    <article class="step" id="step-snapshot">
+  <h3><span class="no">3.1</span>帳戶快照：借貸平衡不變量</h3>
+  <p class="purpose">面試亮點：任何時刻帳本借貸合計相等；可用額由 Atomic Hold 維護。</p>
+  <a class="shot" href="shots/04-snapshot.png" target="_blank"><img src="shots/04-snapshot.png" alt="帳戶快照：借貸平衡不變量" loading="lazy"></a>
+  <div class="cols">
+    <div><h4>畫面標註</h4><ol class="callouts"><li><span class="num">1</span>Hold 可用額度（熱路徑）</li><li><span class="num">2</span>ledgerBalanced：Σ debit = Σ credit</li><li><span class="num">3</span>重新整理快照與訂單</li></ol></div>
+    <div><h4>操作步驟</h4><ol><li>按「重新整理」</li><li>確認 ledgerBalanced 為 true</li></ol><h4>預期結果</h4><p>ledgerBalanced=true；available=9640。</p>
+      <h4>API／驗收案例</h4><p><code>GET /api/v1/accounts/{id}/snapshot</code></p><p><span class="case">SNAP-001</span> <span class="case">LEDGER-001</span></p></div>
+  </div>
+  <details class="trace"><summary>背後程式（hover 呼叫鏈 <code>panel:snapshot</code>）</summary><p>可用額度／成交拒絕數／借貸平衡不變量</p>
+  <div class="tr-path"><div class="tr-entry"><span class="tag">入口</span><code>panel:snapshot</code><div class="zh">可用額度／成交拒絕數／借貸平衡不變量</div></div>
+  <ol><li><code>AccountController.snapshot</code><div class="zh">回傳 available 與借貸合計</div></li></ol></div></details>
+</article>
+<article class="step" id="step-concurrent">
+  <h3><span class="no">3.2</span>50×500 併發：20 成 30 拒、餘額 0</h3>
+  <p class="purpose">高併發下 Atomic Hold 不超賣；與 CONC-001 整合測同一不變量。</p>
+  <a class="shot" href="shots/05-concurrent.png" target="_blank"><img src="shots/05-concurrent.png" alt="50×500 併發：20 成 30 拒、餘額 0" loading="lazy"></a>
+  <div class="cols">
+    <div><h4>畫面標註</h4><ol class="callouts"><li><span class="num">1</span>開新帳戶後 50 筆 FUND@500 併發</li><li><span class="num">2</span>期望 filled≈20、rejected≈30、available=0、balanced=true</li></ol></div>
+    <div><h4>操作步驟</h4><ol><li>按「50×500 併發」</li><li>等待提示顯示 FILLED／REJECTED 計數</li></ol><h4>預期結果</h4><p>FILLED=20 REJECTED=30；available 應為 0。</p>
+      <h4>API／驗收案例</h4><p><code>POST /api/v1/demo/accounts → 50× POST /api/v1/orders</code></p><p><span class="case">CONC-001</span> <span class="case">HOLD-001</span></p></div>
+  </div>
+  <details class="trace"><summary>背後程式（hover 呼叫鏈 <code>action:concurrent</code>）</summary><p>開新帳戶後 50 筆併發各 500，驗證 20 成 30 拒</p>
+  <div class="tr-path"><div class="tr-entry"><span class="tag">入口</span><code>action:concurrent</code><div class="zh">開新帳戶後 50 筆併發各 500，驗證 20 成 30 拒</div></div>
+  <ol><li><code>DemoAccountController.open</code></li><li><code>OrderController.place</code><div class="zh">REST 下單入口，轉呼叫 OrderService</div></li><li><code>AtomicHoldRule.check</code><div class="zh">原子預扣可用額度</div></li></ol></div></details>
+</article></section>
+<footer><p>重新產生：先 Gradle <code>bootRun</code>（:8096），再執行 <code>.\docs\run-manual.ps1</code>；之後重新 <code>bootRun</code>（或 <code>processResources</code>）前台「操作手冊」就是新版。劇本在 <code>docs/manual/flows.mjs</code>；畫面元素改名時產生會失敗並留下 <code>shots/_fail-*.png</code>。</p>
+<p>orderId、available 等數字是本次執行時抓到的值，每次重跑會不同；要回到種子狀態請重啟服務（H2 記憶體庫）。</p></footer>
+</div></body></html>

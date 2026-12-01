@@ -1,0 +1,69 @@
+{
+  "project": "PreTradeRiskEngine",
+  "note": "Trimmed to shipped surfaces only (no blueprint / codeGraphic yet)",
+  "groups": [
+    {
+      "title": "本機 API",
+      "items": [
+        {
+          "label": "Health",
+          "url": "http://localhost:8096/actuator/health",
+          "probe": true
+        },
+        {
+          "label": "Prometheus",
+          "url": "http://localhost:8096/actuator/prometheus",
+          "probe": true
+        },
+        {
+          "label": "Swagger UI",
+          "url": "http://localhost:8096/swagger-ui.html",
+          "probe": true
+        },
+        {
+          "label": "OpenAPI JSON",
+          "url": "http://localhost:8096/v3/api-docs",
+          "probe": false
+        },
+        {
+          "label": "H2 Console",
+          "url": "http://localhost:8096/h2-console",
+          "probe": false
+        }
+      ]
+    },
+    {
+      "title": "同埠 Demo / L1",
+      "items": [
+        {
+          "label": "首頁 Demo",
+          "url": "http://localhost:8096/",
+          "probe": true
+        },
+        {
+          "label": "L1 UI Smoke Runner",
+          "url": "http://localhost:8096/test/runner.html",
+          "probe": true,
+          "hint": "ORDER-001／002、SNAP-001、MKT-001"
+        }
+      ]
+    },
+    {
+      "title": "學習文件",
+      "items": [
+        {
+          "label": "Javadoc",
+          "url": "http://localhost:8096/docs/javadoc/index.html",
+          "probe": false,
+          "hint": "presentation on → check 產 javadoc 後重啟 bootRun"
+        },
+        {
+          "label": "demo-nav.config",
+          "url": "http://localhost:8096/demo-nav.config.json",
+          "probe": true,
+          "hint": "EOS 機制 6 按鈕目錄（與 Demo 入口同源）"
+        }
+      ]
+    }
+  ]
+}

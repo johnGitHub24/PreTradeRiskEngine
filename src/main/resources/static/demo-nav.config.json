@@ -1,0 +1,64 @@
+{
+  "_doc": "權威裁剪目錄（EOS 機制 6）。Runtime 由 static/demo-nav.config.json 提供；改此檔請同步 static 副本。同源用相對路徑。",
+  "navButtons": [
+    {
+      "id": "glossary",
+      "label": "名詞小辭典",
+      "kind": "external",
+      "href": "/docs/glossary.html",
+      "probe": "/docs/glossary.html",
+      "startHint": ".\\gradlew.bat bootRun"
+    },
+    {
+      "id": "prometheus",
+      "label": "Prometheus",
+      "kind": "external",
+      "href": "/actuator/prometheus",
+      "probe": "/actuator/prometheus",
+      "startHint": ".\\gradlew.bat bootRun"
+    },
+    {
+      "id": "swagger",
+      "label": "Swagger",
+      "kind": "external",
+      "href": "/swagger-ui.html",
+      "probe": "/v3/api-docs",
+      "startHint": ".\\gradlew.bat bootRun"
+    },
+    {
+      "id": "runner",
+      "label": "UI Smoke",
+      "kind": "external",
+      "href": "/test/runner.html",
+      "probe": "/test/runner.html",
+      "startHint": ".\\gradlew.bat bootRun"
+    }
+  ],
+  "groups": [
+    {
+      "title": "本機 API",
+      "items": [
+        { "label": "Health", "kind": "external", "href": "/actuator/health", "probe": "/actuator/health", "startHint": ".\\gradlew.bat bootRun" },
+        { "label": "Swagger", "kind": "external", "href": "/swagger-ui.html", "probe": "/v3/api-docs", "startHint": ".\\gradlew.bat bootRun" },
+        { "label": "OpenAPI", "kind": "external", "href": "/v3/api-docs", "probe": "/v3/api-docs", "startHint": ".\\gradlew.bat bootRun" },
+        { "label": "Prometheus", "kind": "external", "href": "/actuator/prometheus", "probe": "/actuator/prometheus", "startHint": ".\\gradlew.bat bootRun" },
+        { "label": "H2 Console", "kind": "external", "href": "/h2-console", "probe": "", "startHint": "H2 profile；bootRun 後開啟" }
+      ]
+    },
+    {
+      "title": "同埠 Demo / L1",
+      "items": [
+        { "label": "L1 UI Smoke Runner", "kind": "external", "href": "/test/runner.html", "probe": "/test/runner.html", "startHint": ".\\gradlew.bat bootRun" },
+        { "label": "操作手冊（截圖）", "kind": "external", "href": "/manual/%E6%93%8D%E4%BD%9C%E6%89%8B%E5%86%8A.html", "probe": "/manual/%E6%93%8D%E4%BD%9C%E6%89%8B%E5%86%8A.html", "startHint": ".\\gradlew.bat bootRun 後 .\\docs\\run-manual.ps1，再重啟 bootRun" }
+      ]
+    },
+    {
+      "title": "學習文件",
+      "items": [
+        { "label": "名詞小辭典", "kind": "external", "href": "/docs/glossary.html", "probe": "/docs/glossary.html", "startHint": ".\\gradlew.bat bootRun" },
+        { "label": "操作手冊（截圖）", "kind": "external", "href": "/manual/%E6%93%8D%E4%BD%9C%E6%89%8B%E5%86%8A.html", "probe": "/manual/%E6%93%8D%E4%BD%9C%E6%89%8B%E5%86%8A.html", "startHint": ".\\docs\\run-manual.ps1 產生後 processResources／重啟" },
+        { "label": "Javadoc", "kind": "external", "href": "/docs/javadoc/index.html", "probe": "/docs/javadoc/index.html", "startHint": "presentation on → .\\scripts\\check.ps1 產 javadoc 後重啟 bootRun", "optional": true }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+# gitignore — Spring Boot / Gradle（EOS 公版）
+# Rule: ALL hidden files/dirs stay local. Only .gitignore itself is tracked.
+
+.*
+!.gitignore
+
+build/
+out/
+bin/
+*.iml
+*.log
+hs_err_pid*.log
+replay_pid*.log
+bash.exe.stackdump
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+*.zip
+**/__pycache__/
+*.pyc
+Thumbs.db
+
+
+# eos-minimal onboard
+.env

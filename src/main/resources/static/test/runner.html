@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PreTradeRiskEngine — L1 UI Smoke</title>
+  <link href="/vendor/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    body { background: #0f1419; color: #e6edf3; }
+    .card { background: #1a2332; border-color: #2d3a4f; color: #e6edf3; }
+    .muted { color: #8b9cb3; }
+    .pass { color: #10b981; font-weight: 700; }
+    .fail { color: #f59e0b; font-weight: 700; }
+    .btn-run { background: #3b82f6; border: none; color: #fff; }
+    pre { background: #0f1419; color: #c9d4e3; font-size: .8rem; }
+  </style>
+</head>
+<body>
+<div class="container py-4">
+  <h1 class="h4 mb-1">L1 UI Smoke Runner</h1>
+  <p class="muted">ORDER／RISK／SNAP — 對齊 docs/testing.md · FinTechDemo 風格純 JS</p>
+  <div id="smoke-app" data-value="idle" data-failures="0">
+    <button id="run-btn" class="btn btn-lg w-100 mb-4 btn-run" type="button">RUN TESTING</button>
+    <div id="results" class="row g-3"></div>
+  </div>
+  <p class="muted small mt-3"><a href="/">← 回 Demo 首頁</a></p>
+</div>
+<script src="/test/suite.js"></script>
+</body>
+</html>

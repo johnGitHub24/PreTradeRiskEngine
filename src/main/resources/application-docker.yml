@@ -1,0 +1,30 @@
+# docker compose up -d 後：SPRING_PROFILES_ACTIVE=docker bootRun
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5436/riskledger
+    username: risk
+    password: risk
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  h2:
+    console:
+      enabled: false
+  autoconfigure:
+    exclude: []
+  data:
+    redis:
+      host: localhost
+      port: 6380
+
+risk:
+  hold:
+    mode: redis
+
+startup:
+  info:
+    h2: false

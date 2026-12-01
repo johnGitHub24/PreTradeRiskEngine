@@ -1,0 +1,31 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:riskledger_test;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+
+risk:
+  hold:
+    mode: memory
+  rate-limit:
+    per-second: 1000
+  fat-finger:
+    max-deviation-pct: 0.10
+  max-notional: 1000000
+  ref-prices:
+    AAPL: 180.00
+    TSLA: 250.00
+    2330: 900.00
+    FUND: 500.00
+
+startup:
+  info:
+    enabled: false

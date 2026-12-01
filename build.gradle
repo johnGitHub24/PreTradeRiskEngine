@@ -1,0 +1,116 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.2.2'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.trading'
+version = '0.1.0-SNAPSHOT'
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+repositories { mavenCentral() }
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+    implementation 'io.micrometer:micrometer-registry-prometheus'
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.3.0'
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+    runtimeOnly 'com.h2database:h2'
+    runtimeOnly 'org.postgresql:postgresql'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testCompileOnly 'org.projectlombok:lombok'
+    testAnnotationProcessor 'org.projectlombok:lombok'
+}
+
+tasks.named('test') {
+    description = 'Runs unit tests (excludes @Tag integration)'
+    useJUnitPlatform {
+        excludeTags 'integration'
+    }
+    // hover 對照表改了就重跑 TRACE 單元（對齊 FinTechDemo）
+    def codeTrace = file('src/main/resources/static/code-trace.json')
+    if (codeTrace.exists()) {
+        inputs.file(codeTrace)
+    }
+}
+
+tasks.register('integrationTest', Test) {
+    description = 'Runs integration tests (@Tag integration)'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform {
+        includeTags 'integration'
+    }
+    shouldRunAfter tasks.named('test')
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('integrationTest')
+}
+
+// 【職責】自動截圖操作手冊（docs/manual，run-manual.ps1 產生）打進 static/manual，前台「操作手冊」開 /manual/操作手冊.html
+// 【技巧】只帶 html／md 與 shots/*.png；_fail-*.png、*.mjs 不進 jar；DuplicatesStrategy 防與殘留 static/manual 衝突
+// 【概念】手冊在 git 只有 docs/manual 一份，避免兩份漂移（EOS 機制 5）
+tasks.named('processResources') {
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    from('docs/manual') {
+        include '*.html', '*.md', 'shots/*.png'
+        exclude 'shots/_fail-*.png'
+        into 'static/manual'
+        duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    }
+}
+
+springBoot {
+    mainClass = 'com.trading.riskledger.PreTradeRiskLedgerApplication'
+}
+
+tasks.named('bootRun') {
+    jvmArgs = [
+            '-Dfile.encoding=UTF-8',
+            '-Dstdout.encoding=UTF-8',
+            '-Dstderr.encoding=UTF-8',
+            '-Dsun.stdout.encoding=UTF-8',
+            '-Dsun.stderr.encoding=UTF-8'
+    ]
+    group = 'application'
+    description = 'Run backend at http://localhost:8096'
+}
+
+/** 【職責】產出 docs/javadoc（demoPresentation=on 時 check 會呼叫）。 */
+tasks.register('aggregateJavadoc', Javadoc) {
+    group = 'documentation'
+    description = 'Generate JavaDoc HTML into docs/javadoc'
+    dependsOn tasks.named('classes')
+    source = sourceSets.main.allJava
+    classpath = files(sourceSets.main.compileClasspath, sourceSets.main.output)
+    destinationDir = file("${rootDir}/docs/javadoc")
+    title = "PreTradeRiskEngine ${version} API"
+    options.encoding = 'UTF-8'
+    options.charSet = 'UTF-8'
+    options.docEncoding = 'UTF-8'
+    options.addStringOption('Xdoclint:none', '-quiet')
+    failOnError = false
+}
+
+/** 【職責】demoPresentation=on 時可選同步；本倉以 static/ 為準，任務保持可呼叫。 */
+tasks.register('syncDemoStaticToClasspath') {
+    group = 'documentation'
+    description = 'No-op placeholder for EOS check.ps1 (static already on classpath)'
+    doLast {
+        logger.lifecycle('syncDemoStaticToClasspath: static resources already under src/main/resources/static')
+    }
+}
