@@ -2,6 +2,9 @@ server:
   port: 8096
 
 spring:
+  # 機密＝.env（EOS security.md §機密與 .env SOP）：optional＝無檔不報錯；OS 環境變數優先於 .env
+  config:
+    import: optional:file:./.env[.properties],optional:file:../.env[.properties]
   application:
     name: fintech-core-risk-ledger
   threads:

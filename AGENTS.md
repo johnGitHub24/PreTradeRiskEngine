@@ -16,6 +16,7 @@
 - optional-frontend: **yes**（同埠 Vue 3 靜態；FinTechDemo 前後台做法收斂版）
 - 驗證入口：`.\scripts\check.ps1`
 - 本機 Demo：`bootRun` → http://localhost:8096/
+- **機密＝`.env`：** `env.example`＋`scripts/init-env.ps1`；`bootRun` 自動 `initEnv`；`application-docker.yml`／`docker-compose.yml` 無密碼預設（EOS `security.md` §機密與 `.env` SOP）
 - **操作手冊（截圖 · 機制 5）：** `bootRun` 後 `.\docs\run-manual.ps1` → `/manual/操作手冊.html`
 
 ## 本專案專屬

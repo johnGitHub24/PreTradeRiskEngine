@@ -3,7 +3,8 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5436/riskledger
     username: risk
-    password: risk
+    # A 級機密：Postgres 密碼來自 .env 的 POSTGRES_PASSWORD（與 docker-compose 共用；無預設）
+    password: ${POSTGRES_PASSWORD}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:

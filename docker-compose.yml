@@ -9,7 +9,8 @@ services:
     environment:
       POSTGRES_DB: riskledger
       POSTGRES_USER: risk
-      POSTGRES_PASSWORD: risk
+      # 密碼來自同目錄 .env（.\scripts\init-env.ps1 產生）；缺值直接報錯，不用字面預設
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?請先執行 .\scripts\init-env.ps1 產生 .env}
     ports:
       - "5436:5432"
     healthcheck:

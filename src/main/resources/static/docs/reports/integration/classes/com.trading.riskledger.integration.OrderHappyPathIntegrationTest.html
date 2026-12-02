@@ -41,7 +41,7 @@
 </td>
 <td>
 <div class="infoBox" id="duration">
-<div class="counter">0.467s</div>
+<div class="counter">0.735s</div>
 <p>duration</p>
 </div>
 </td>
@@ -79,17 +79,17 @@
 </thead>
 <tr>
 <td class="success">order001_happyPathFillsAndKeepsLedgerBalanced()</td>
-<td class="success">0.073s</td>
+<td class="success">0.106s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">order002_fatFingerRejectedWith422()</td>
-<td class="success">0.316s</td>
+<td class="success">0.498s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">order003_idempotentReplayReturnsSameOrder()</td>
-<td class="success">0.078s</td>
+<td class="success">0.131s</td>
 <td class="success">passed</td>
 </tr>
 </table>
@@ -97,8 +97,8 @@
 <div id="tab1" class="tab">
 <h2>Standard output</h2>
 <span class="code">
-<pre>2026-11-30T14:16:39.687+08:00  INFO 42988 --- [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.trading.riskledger.integration.OrderHappyPathIntegrationTest]: OrderHappyPathIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
-2026-11-30T14:16:39.707+08:00  INFO 42988 --- [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.trading.riskledger.PreTradeRiskLedgerApplication for test class com.trading.riskledger.integration.OrderHappyPathIntegrationTest
+<pre>2026-12-02T13:09:54.250+08:00  INFO 28892 --- [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.trading.riskledger.integration.OrderHappyPathIntegrationTest]: OrderHappyPathIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-02T13:09:54.283+08:00  INFO 28892 --- [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.trading.riskledger.PreTradeRiskLedgerApplication for test class com.trading.riskledger.integration.OrderHappyPathIntegrationTest
 
   .   ____          _            __ _ _
  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
@@ -108,27 +108,27 @@
  =========|_|==============|___/=/_/_/_/
  :: Spring Boot ::                (v3.2.2)
 
-2026-11-30T14:16:39.787+08:00  INFO 42988 --- [    Test worker] c.t.r.i.OrderHappyPathIntegrationTest    : Starting OrderHappyPathIntegrationTest using Java 21.0.12 with PID 42988 (started by Peng in D:\SouceDemo\RemoteSpringBoot\PreTradeRiskEngine)
-2026-11-30T14:16:39.789+08:00  INFO 42988 --- [    Test worker] c.t.r.i.OrderHappyPathIntegrationTest    : No active profile set, falling back to 1 default profile: &quot;default&quot;
-2026-11-30T14:16:40.520+08:00  INFO 42988 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
-2026-11-30T14:16:40.520+08:00  INFO 42988 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
-2026-11-30T14:16:40.549+08:00  INFO 42988 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 29 ms. Found 6 JPA repository interfaces.
-2026-11-30T14:16:40.854+08:00  INFO 42988 --- [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
-2026-11-30T14:16:40.856+08:00  INFO 42988 --- [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
-2026-11-30T14:16:40.864+08:00  INFO 42988 --- [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
-2026-11-30T14:16:40.864+08:00  INFO 42988 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
-2026-11-30T14:16:40.869+08:00  INFO 42988 --- [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection conn10: url=jdbc:h2:mem:riskledger_test user=SA
-2026-11-30T14:16:40.871+08:00  INFO 42988 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
-2026-11-30T14:16:41.151+08:00  INFO 42988 --- [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
-2026-11-30T14:16:41.173+08:00  INFO 42988 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
-2026-11-30T14:16:41.668+08:00  WARN 42988 --- [    Test worker] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
-2026-11-30T14:16:41.697+08:00  INFO 42988 --- [    Test worker] o.s.b.a.w.s.WelcomePageHandlerMapping    : Adding welcome page: class path resource [static/index.html]
-2026-11-30T14:16:42.201+08:00  INFO 42988 --- [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-11-30T14:16:42.202+08:00  INFO 42988 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-11-30T14:16:42.206+08:00  INFO 42988 --- [    Test worker] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint(s) beneath base path '/actuator'
-2026-11-30T14:16:42.227+08:00  INFO 42988 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 20 ms
-2026-11-30T14:16:42.262+08:00  INFO 42988 --- [    Test worker] c.t.r.i.OrderHappyPathIntegrationTest    : Started OrderHappyPathIntegrationTest in 2.546 seconds (process running for 18.831)
-2026-11-30T14:16:42.299+08:00  INFO 42988 --- [    Test worker] c.t.riskledger.config.DemoDataSeeder     : Seeded DEMO-001 id=1 funds=10000.0000
+2026-12-02T13:09:54.482+08:00  INFO 28892 --- [    Test worker] c.t.r.i.OrderHappyPathIntegrationTest    : Starting OrderHappyPathIntegrationTest using Java 21.0.12 with PID 28892 (started by Peng in D:\SouceDemo\RemoteSpringBoot\PreTradeRiskEngine)
+2026-12-02T13:09:54.483+08:00  INFO 28892 --- [    Test worker] c.t.r.i.OrderHappyPathIntegrationTest    : No active profile set, falling back to 1 default profile: &quot;default&quot;
+2026-12-02T13:09:55.766+08:00  INFO 28892 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-02T13:09:55.766+08:00  INFO 28892 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-02T13:09:55.823+08:00  INFO 28892 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 54 ms. Found 6 JPA repository interfaces.
+2026-12-02T13:09:56.155+08:00  INFO 28892 --- [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-02T13:09:56.161+08:00  INFO 28892 --- [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-02T13:09:56.165+08:00  INFO 28892 --- [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-02T13:09:56.165+08:00  INFO 28892 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-12-02T13:09:56.170+08:00  INFO 28892 --- [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection conn10: url=jdbc:h2:mem:riskledger_test user=SA
+2026-12-02T13:09:56.170+08:00  INFO 28892 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-12-02T13:09:56.585+08:00  INFO 28892 --- [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-02T13:09:56.627+08:00  INFO 28892 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-02T13:09:57.519+08:00  WARN 28892 --- [    Test worker] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-02T13:09:57.562+08:00  INFO 28892 --- [    Test worker] o.s.b.a.w.s.WelcomePageHandlerMapping    : Adding welcome page: class path resource [static/index.html]
+2026-12-02T13:09:58.377+08:00  INFO 28892 --- [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-02T13:09:58.377+08:00  INFO 28892 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-02T13:09:58.385+08:00  INFO 28892 --- [    Test worker] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint(s) beneath base path '/actuator'
+2026-12-02T13:09:58.404+08:00  INFO 28892 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 24 ms
+2026-12-02T13:09:58.467+08:00  INFO 28892 --- [    Test worker] c.t.r.i.OrderHappyPathIntegrationTest    : Started OrderHappyPathIntegrationTest in 4.165 seconds (process running for 23.402)
+2026-12-02T13:09:58.514+08:00  INFO 28892 --- [    Test worker] c.t.riskledger.config.DemoDataSeeder     : Seeded DEMO-001 id=1 funds=10000.0000
 </pre>
 </span>
 </div>
@@ -140,7 +140,7 @@
 <input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
 </label>
 </div>Generated by 
-<a href="http://www.gradle.org">Gradle 8.5</a> at 2026年11月30日 下午2:16:42</p>
+<a href="http://www.gradle.org">Gradle 8.5</a> at 2026年12月2日 下午1:09:59</p>
 </div>
 </div>
 </body>

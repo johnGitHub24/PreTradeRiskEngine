@@ -24,6 +24,7 @@
 - **操作手冊（截圖 · 機制 5）：** `docs/manual/`；`bootRun` 後 `.\docs\run-manual.ps1` → `/manual/`；**原則與滿版對照 FinTechDemo**《截圖技術指導手冊》／公版矩陣 §機制 5（本倉＝裁剪例）
 - **Demo-ready：** `bootRun` 後開首頁／`/test/runner.html`／操作手冊；權威 `docs/testing.md`
 - Docs standard：`knowledge/documentation.md`
+- **機密＝`.env`：** `env.example`（進 git）＋`scripts/init-env.ps1`；`bootRun` 依賴 `initEnv` 自動產生；`application-docker.yml` 與 `docker-compose.yml` 的 `${POSTGRES_PASSWORD}` 無預設；測試以 Gradle `testEnv` 注入假值（EOS `security.md` §機密與 `.env` SOP）
 - 無 Security → 無 `docs/驗證設計.md`
 
 ## 本專案專屬
