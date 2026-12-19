@@ -93,11 +93,11 @@ loadScripts(document, 'script');</script>
 @ConditionalOnProperty(prefix="risk.hold",
                        name="mode",
                        havingValue="redis")
-@Import(org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration.class)
+@Import(org.springframework.boot.data.redis.autoconfigure.DataRedisAutoConfiguration.class)
 </span><span class="modifiers">public class </span><span class="element-name type-name-label">RedisHoldConfig</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
 <div class="block">【職責】僅在 risk.hold.mode=redis 時啟用 Redis 與 StringRedisTemplate。
- 【技巧】預設排除 RedisAutoConfiguration，避免本機無 Redis 時 bootRun 失敗。
+ 【技巧】預設排除 DataRedisAutoConfiguration，避免本機無 Redis 時 bootRun 失敗。
  【概念】熱路徑預扣依賴 Redis；測試／Pure check 走 memory 實作。</div>
 </section>
 <section class="summary">
