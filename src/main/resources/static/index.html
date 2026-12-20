@@ -195,6 +195,7 @@
           <div class="mt-2">
             <label class="form-label">X-Idempotency-Key</label>
             <input class="form-control" v-model="form.idempotencyKey" />
+            <div class="form-text">同一個鍵重送只會成交一次（回原訂單、不重複扣款）；送出後自動換新鍵。</div>
           </div>
           <div class="d-flex flex-wrap gap-2 mt-3">
             <button class="btn btn-primary" type="button" data-testid="btn-place" data-trace="action:place"

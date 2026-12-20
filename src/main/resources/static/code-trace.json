@@ -1,15 +1,15 @@
 {
   "_doc": "TRACE hover：data-trace → traces[key].{entry,zh,chain}；entries／methods 字典必覆蓋、不可孤兒。結構對齊 TradingProtection／SagaTCC。CodeTraceMapTest 防漂移。",
   "entries": {
-    "HTTP POST /api/v1/orders": "前台按「送出下單」：Header 冪等鍵 → 風控責任鏈 → 撮合 → 雙式過帳",
+    "HTTP POST /api/v1/orders": "前台按「送出下單」：Header 冪等鍵（同鍵重送回原單、不重複扣款）→ 風控責任鏈 → 撮合 → 雙式過帳",
     "HTTP GET /api/v1/accounts/{id}/snapshot": "前台按「重新整理」或快照卡：可用額度／成交拒絕／借貸平衡",
     "HTTP POST /api/v1/demo/accounts": "前台按「50×500 併發」：開新帳戶後併發下單驗證 20 成 30 拒"
   },
   "methods": {
     "com.trading.riskledger.order.OrderController#place": "REST 下單入口：讀冪等 Header，轉呼叫 OrderService",
-    "com.trading.riskledger.order.OrderService#placeOrder": "冪等短路後進入風控鏈與撮合／過帳",
+    "com.trading.riskledger.order.OrderService#placeOrder": "冪等：已提交的鍵直接回原單；新鍵先以短交易寫 PENDING 佔唯一索引，再進風控鏈與撮合／過帳（同鍵併發只扣一次）",
     "com.trading.riskledger.risk.PreTradeRiskGuard#evaluate": "事前風控責任鏈：冪等／肥手指／頻率／Hold",
-    "com.trading.riskledger.risk.chain.AtomicHoldRule#check": "原子預扣可用額度（memory／redis）",
+    "com.trading.riskledger.risk.chain.AtomicHoldRule#check": "原子預扣可用額度（memory：compute；redis：Lua＋DECRBY 整數最小單位，不失真）",
     "com.trading.riskledger.ledger.LedgerPostingService#postBuyFill": "買入成交：寫 journal＋借貸分錄",
     "com.trading.riskledger.account.AccountController#snapshot": "帳戶快照：available 與借貸合計",
     "com.trading.riskledger.account.DemoAccountController#open": "Demo 開戶：注入初始資金供併發演示"
@@ -17,7 +17,7 @@
   "traces": {
     "action:place": {
       "entry": { "kind": "HTTP", "method": "POST", "path": "/api/v1/orders" },
-      "zh": "送出下單：風控通過才撮合過帳；拒絕回 HTTP 422",
+      "zh": "送出下單：風控通過才撮合過帳；拒絕回 HTTP 422；同鍵重送回原結果（replayed=true）",
       "chain": [
         "com.trading.riskledger.order.OrderController#place",
         "com.trading.riskledger.order.OrderService#placeOrder",
@@ -62,6 +62,11 @@
     "status:REJECTED": {
       "entry": { "kind": "NONE" },
       "zh": "事前風控拒絕（HTTP 422；結果狀態）",
+      "chain": []
+    },
+    "status:PENDING": {
+      "entry": { "kind": "NONE" },
+      "zh": "冪等鍵已搶下、風控／過帳進行中（短暫狀態；同 key 重送會等它完成後回同一結果）",
       "chain": []
     }
   }

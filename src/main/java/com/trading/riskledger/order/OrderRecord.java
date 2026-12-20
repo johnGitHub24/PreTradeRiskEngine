@@ -19,7 +19,7 @@ import java.time.Instant;
 /**
  * 【職責】訂單落庫（含冪等鍵與風控拒絕碼）。
  * 【技巧】Lombok {@code @Getter}/{@code @Setter}（對齊 FinTechDemo OrderEntity；勿 {@code @Data}）。
- * 【概念】FILLED 必有對應 journal；REJECTED 另寫 risk_reject_log。
+ * 【概念】FILLED 必有對應 journal；REJECTED 另寫 risk_reject_log；PENDING＝佔冪等鍵中（短交易提交後，下一個交易改成終態）。
  */
 @Entity
 @Table(name = "order_record")
@@ -67,21 +67,27 @@ public class OrderRecord {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
 
-    public static OrderRecord filled(Long tradingAccountId, String idempotencyKey, String symbol,
-                                     OrderSide side, BigDecimal quantity, BigDecimal price, BigDecimal notional) {
+    /**
+     * 佔位單：在跑風控鏈（含原子預扣）之前先寫入，靠 idempotency_key 唯一索引搶下這個冪等鍵。
+     */
+    public static OrderRecord pending(Long tradingAccountId, String idempotencyKey, String symbol,
+                                      OrderSide side, BigDecimal quantity, BigDecimal price, BigDecimal notional) {
         OrderRecord o = base(tradingAccountId, idempotencyKey, symbol, side, quantity, price, notional);
-        o.setStatus(OrderStatus.FILLED);
+        o.setStatus(OrderStatus.PENDING);
         return o;
     }
 
-    public static OrderRecord rejected(Long tradingAccountId, String idempotencyKey, String symbol,
-                                       OrderSide side, BigDecimal quantity, BigDecimal price, BigDecimal notional,
-                                       String rejectCode, String rejectReason) {
-        OrderRecord o = base(tradingAccountId, idempotencyKey, symbol, side, quantity, price, notional);
-        o.setStatus(OrderStatus.REJECTED);
-        o.setRejectCode(rejectCode);
-        o.setRejectReason(rejectReason);
-        return o;
+    /** 佔位單 → 成交（第二個交易內改寫）。 */
+    public void markFilled(BigDecimal filledNotional) {
+        this.status = OrderStatus.FILLED;
+        this.notional = filledNotional;
+    }
+
+    /** 佔位單 → 風控拒絕或處理失敗（第二個交易或補償交易內改寫）。 */
+    public void markRejected(String code, String reason) {
+        this.status = OrderStatus.REJECTED;
+        this.rejectCode = code;
+        this.rejectReason = reason;
     }
 
     private static OrderRecord base(Long tradingAccountId, String idempotencyKey, String symbol,

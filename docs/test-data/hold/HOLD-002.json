@@ -1,0 +1,9 @@
+{
+  "_case": "HOLD-002：Redis Lua 預扣，同帳戶 50 條執行緒同時各扣 500，起始 10000 → 恰 20 成功、可用 0",
+  "accountId": 9002,
+  "initialAvailable": "10000.0000",
+  "threads": 50,
+  "holdAmount": "500.0000",
+  "expectedSuccess": 20,
+  "expectedAvailable": "0.0000"
+}

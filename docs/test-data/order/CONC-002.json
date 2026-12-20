@@ -1,0 +1,13 @@
+{
+  "_case": "CONC-002：risk.hold.mode=redis，自建帳戶 10000、50 筆 FUND×1@500 同時下單 → 恰 20 FILLED／30 REJECTED、可用 0、本帳戶分錄借貸平衡",
+  "accountCodePrefix": "CONC2-",
+  "initialFunds": "10000.0000",
+  "symbol": "FUND",
+  "quantity": "1",
+  "price": "500.00",
+  "threads": 50,
+  "expectedFilled": 20,
+  "expectedRejected": 30,
+  "expectedAvailable": "0.0000",
+  "expectedCashDebitLines": 20
+}

@@ -130,7 +130,10 @@ createApp({
                     body: JSON.stringify(body)
                 });
                 const data = await res.json();
-                if (res.status === 201) {
+                if (res.status === 201 && data.replayed) {
+                    // 同一冪等鍵重送：後端回第一次那張單，沒有再預扣／過帳，保留上一筆的 PROCESS FLOW
+                    toast(`冪等重送：沿用訂單 #${data.orderId}（未重複扣款）`, true);
+                } else if (res.status === 201) {
                     lastTrace.value = data.demoTrace || null;
                     toast(`FILLED #${data.orderId} notional=${data.notional}`, true);
                 } else {

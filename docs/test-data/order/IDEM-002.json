@@ -1,0 +1,12 @@
+{
+  "_case": "IDEM-002：同一 X-Idempotency-Key 8 條執行緒同時 POST → 全部 201（無 5xx）、同一 orderId、只扣一次、訂單 1 筆、分錄 1 張",
+  "accountCodePrefix": "IDEM2-",
+  "initialFunds": "10000.0000",
+  "symbol": "FUND",
+  "quantity": "1",
+  "price": "500.00",
+  "threads": 8,
+  "expectedAvailable": "9500.0000",
+  "expectedOrders": 1,
+  "expectedJournals": 1
+}

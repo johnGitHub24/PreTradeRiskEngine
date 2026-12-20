@@ -1,0 +1,12 @@
+{
+  "_case": "IDEM-001：同一 X-Idempotency-Key 依序送兩次 → 同一 orderId、只扣一次、訂單 1 筆、分錄 1 張（借貸各 1 列）",
+  "accountCodePrefix": "IDEM1-",
+  "initialFunds": "10000.0000",
+  "symbol": "FUND",
+  "quantity": "1",
+  "price": "500.00",
+  "sends": 2,
+  "expectedAvailable": "9500.0000",
+  "expectedOrders": 1,
+  "expectedJournals": 1
+}

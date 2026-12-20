@@ -32,6 +32,11 @@ dependencies {
     runtimeOnly 'org.postgresql:postgresql'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    // 【職責】HOLD-002／003、CONC-002 用的內嵌 redis-server（jar 內附 Windows／Linux／macOS 執行檔），check 不需 Docker
+    // 【技巧】排除 jedis：只用它啟停伺服器，連線走 starter-data-redis 的 Lettuce
+    testImplementation('com.github.codemonstur:embedded-redis:1.4.4') {
+        exclude group: 'redis.clients', module: 'jedis'
+    }
     testCompileOnly 'org.projectlombok:lombok'
     testAnnotationProcessor 'org.projectlombok:lombok'
 }

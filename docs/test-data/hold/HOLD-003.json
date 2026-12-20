@@ -1,0 +1,9 @@
+{
+  "_case": "HOLD-003：Redis 預扣金額不得失真；大額（≥ 1e10）且 4 位小數的可用額度連扣 3 次 0.0001 → 末位精確遞減",
+  "accountId": 9003,
+  "initialAvailable": "12345678901.2345",
+  "holdAmount": "0.0001",
+  "holds": 3,
+  "expectedAvailable": "12345678901.2342",
+  "overdraftAmount": "12345678901.2343"
+}
