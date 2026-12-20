@@ -22,7 +22,7 @@
 | IDEM-002 | unit＋integration | 同 key 8 併發：全 201、單一 orderId、無 5xx、餘額只扣一次（`OrderIdempotencyIntegrationTest`／`OrderServiceIdempotencyTest`） |
 | TRACE-001 | unit | `code-trace.json` methods 反射可解析 |
 | VAL-001 | unit | `@ValidSymbol` 格式（對齊 FinTechDemo） |
-| ORDER-001／002、SNAP-001、MKT-001 | UI Smoke | `/test/runner.html`（bootRun 後） |
+| ORDER-001／002、SNAP-001、MKT-001、CONC-001、IDEM-001／002 | UI Smoke | `/test/runner.html`（bootRun 後） |
 
 ## 成對關係
 
@@ -67,8 +67,21 @@ HOLD-002（Lua 原子性）與 IDEM-001 的資金面：修正前即綠，**只�
 
 | 項目 | 指令 | 說明 |
 |------|------|------|
-| L1 UI Smoke | `bootRun` → `/test/runner.html` | 瀏覽器 ORDER／SNAP／MKT |
+| L1 UI Smoke | `bootRun` → `/test/runner.html` | 瀏覽器 ORDER／SNAP／MKT＋風險情境 CONC-001／IDEM-001／IDEM-002 |
 | **操作手冊（機制 5）** | `bootRun` → `.\docs\run-manual.ps1` | 自動截圖＋紅框；產物 `docs/manual/`；重啟後 `/manual/操作手冊.html` |
+
+### 風險情境在前台（UI Runner）
+
+每案先 `POST /api/v1/demo/accounts?funds=10000` 開新帳戶，不污染 DEMO-001，同一個 bootRun 內可重跑。
+
+| Case | Runner | 說明 |
+|------|--------|------|
+| CONC-001 | 可執行 | `Promise.all` 50 筆 FUND 1@500（各自 key）→ 20×201 FILLED、30×422、無 5xx；快照 available 0、filledCount 20、rejectedCount 30、ledgerBalanced |
+| IDEM-001 | 可執行 | 同 key 依序 2 次 → 同 orderId、replayed false→true、available 9500、filledCount 1；肥手指 key 重送 → 兩次皆 422 R_FAT_FINGER（分錄張數只在 Gradle） |
+| IDEM-002 | 可執行 | 同 key 8 筆併發 → 8×201、單一 orderId、恰 1 筆非 replay、available 9500、filledCount 1 |
+| HOLD-002／003、CONC-002 | 僅 Gradle | 需 `risk.hold.mode=redis`（內嵌 Redis），預設 bootRun 為 memory |
+
+Runner 頁尾另有唯讀表「風險情境測試（由 gradlew check 整合測試驗證）」，資料來源 `static/test/risk-cases.json`（含 HOLD-001、ORDER-003 與 Kafka／Security N/A），與 §風險情境測試同步。
 
 ## Performance
 

@@ -18,11 +18,25 @@
 <body>
 <div class="container py-4">
   <h1 class="h4 mb-1">L1 UI Smoke Runner</h1>
-  <p class="muted">ORDER／RISK／SNAP — 對齊 docs/testing.md · FinTechDemo 風格純 JS</p>
+  <p class="muted">ORDER-001／002 · SNAP-001 · MKT-001 · 風險情境 CONC-001 · IDEM-001 · IDEM-002 — 對齊 docs/testing.md · FinTechDemo 風格純 JS</p>
   <div id="smoke-app" data-value="idle" data-failures="0">
     <button id="run-btn" class="btn btn-lg w-100 mb-4 btn-run" type="button">RUN TESTING</button>
     <div id="results" class="row g-3"></div>
   </div>
+
+  <section class="mt-5" data-testid="risk-cases">
+    <h2 class="h5 mb-1">風險情境測試（由 gradlew check 整合測試驗證）</h2>
+    <p class="muted small mb-2">唯讀對照表，來源 <code>/test/risk-cases.json</code>（與 <code>docs/testing.md</code> §風險情境測試同步）。
+      「Runner」欄＝上方 RUN TESTING 是否也用瀏覽器真打 API 驗證；HOLD-002／003、CONC-002 需 <code>risk.hold.mode=redis</code>（內嵌 Redis），只在 Gradle 驗。</p>
+    <div class="table-responsive">
+      <table class="table table-sm table-dark table-bordered small align-middle">
+        <thead>
+          <tr><th>Case ID</th><th>類別</th><th>驗證內容</th><th>對應測試類別</th><th>Runner</th><th>這批抓到的真 bug</th></tr>
+        </thead>
+        <tbody id="risk-cases-body"></tbody>
+      </table>
+    </div>
+  </section>
   <p class="muted small mt-3"><a href="/">← 回 Demo 首頁</a></p>
 </div>
 <script src="/test/suite.js"></script>

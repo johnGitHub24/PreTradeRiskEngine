@@ -1,0 +1,85 @@
+{
+  "source": "docs/testing.md §風險情境測試",
+  "cases": [
+    {
+      "caseId": "HOLD-001",
+      "category": "Concurrency",
+      "verifies": "併發預扣同一帳戶 → 可用額度不為負（不超賣）",
+      "testClass": "InMemoryAtomicHoldServiceTest",
+      "runner": "間接（CONC-001 走同一個 memory 預扣）",
+      "bugFixed": ""
+    },
+    {
+      "caseId": "CONC-001",
+      "category": "Concurrency",
+      "verifies": "自建帳戶 10000、50 筆 × 500 虛擬執行緒同時下單 → 恰 20 FILLED／30 REJECTED、可用餘額 0、Σ借＝Σ貸",
+      "testClass": "ConcurrentOrderInvariantIntegrationTest",
+      "runner": "可執行（Promise.all 50 筆；首頁「50×500 併發」鈕亦同流程）",
+      "bugFixed": ""
+    },
+    {
+      "caseId": "HOLD-002",
+      "category": "Concurrency",
+      "verifies": "內嵌 Redis 上 50 執行緒 × 500 搶 10000 → 恰 20 成功、可用 0",
+      "testClass": "RedisLuaAtomicHoldServiceTest",
+      "runner": "僅 Gradle（需 risk.hold.mode=redis；預設 bootRun 為 memory）",
+      "bugFixed": ""
+    },
+    {
+      "caseId": "HOLD-003",
+      "category": "Concurrency",
+      "verifies": "12345678901.2345 連扣 3 次 0.0001 → 精確 …2342；超額不扣；剛好扣完歸 0（unit-layer-only）",
+      "testClass": "RedisLuaAtomicHoldServiceTest",
+      "runner": "僅 Gradle（精度屬 Redis 儲存格式，HTTP 層金額上限擋不到此量級）",
+      "bugFixed": "Lua 以 tonumber（double）運算，扣 3 次 0.0001 少了 0.0002；改存整數最小單位（×10⁴）以 DECRBY／INCRBY 運算，超過 4 位小數直接拒絕"
+    },
+    {
+      "caseId": "CONC-002",
+      "category": "Concurrency",
+      "verifies": "risk.hold.mode=redis 全流程 50×500 → 20 FILLED／30 REJECTED、Redis 可用 0、該帳戶 20 分錄、Σ借＝Σ貸＝10000",
+      "testClass": "RedisHoldConcurrencyIntegrationTest",
+      "runner": "僅 Gradle（需 redis 模式；memory 模式同流程見 CONC-001）",
+      "bugFixed": "redis 模式應用根本起不來：RedisHoldConfig 自建 stringRedisTemplate 與自動組態同名（BeanDefinitionOverrideException）；移除重複 bean"
+    },
+    {
+      "caseId": "ORDER-003",
+      "category": "Idempotency",
+      "verifies": "同 X-Idempotency-Key 送兩次 → 皆 201、同一 orderId、狀態 FILLED（integration-only，資金層由 IDEM-001 補）",
+      "testClass": "OrderHappyPathIntegrationTest",
+      "runner": "間接（IDEM-001 涵蓋）",
+      "bugFixed": ""
+    },
+    {
+      "caseId": "IDEM-001",
+      "category": "Idempotency",
+      "verifies": "循序重送 → 可用 9500、1 訂單、1 分錄、借貸各 500；第二次 replayed=true；被拒 key 重送 → 同一 422 規則碼、不重跑風控",
+      "testClass": "OrderServiceIdempotencyTest／OrderIdempotencyIntegrationTest",
+      "runner": "可執行（可用額度＋filledCount；分錄張數只在 Gradle）",
+      "bugFixed": ""
+    },
+    {
+      "caseId": "IDEM-002",
+      "category": "Idempotency",
+      "verifies": "8 併發同 key → 全 201、無 5xx、單一 orderId、恰 1 筆非 replay、資金只扣一次",
+      "testClass": "OrderServiceIdempotencyTest／OrderIdempotencyIntegrationTest",
+      "runner": "可執行（Promise.all 8 筆）",
+      "bugFixed": "輸家撞唯一索引 → DataIntegrityViolationException 外漏成 500，且寫單前已先預扣；改為先以短交易 saveAndFlush 寫 PENDING 搶 key，搶到才跑風控／預扣，輸家等贏家完成後回同一結果（replayed=true）"
+    },
+    {
+      "caseId": "—",
+      "category": "Kafka",
+      "verifies": "N/A：無 Kafka 依賴、無 @KafkaListener（撮合為同步模擬）",
+      "testClass": "—",
+      "runner": "N/A",
+      "bugFixed": ""
+    },
+    {
+      "caseId": "—",
+      "category": "Security",
+      "verifies": "N/A：無 Spring Security／認證授權（tradingAccountId 由請求帶入，教學 Demo 不做身分）",
+      "testClass": "—",
+      "runner": "N/A",
+      "bugFixed": ""
+    }
+  ]
+}

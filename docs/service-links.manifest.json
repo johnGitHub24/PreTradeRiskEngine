@@ -44,7 +44,7 @@
           "label": "L1 UI Smoke Runner",
           "url": "http://localhost:8096/test/runner.html",
           "probe": true,
-          "hint": "ORDER-001／002、SNAP-001、MKT-001"
+          "hint": "ORDER-001／002、SNAP-001、MKT-001＋CONC-001、IDEM-001／002"
         }
       ]
     },
