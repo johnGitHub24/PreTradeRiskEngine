@@ -27,6 +27,18 @@
 | 過帳平衡 | LEDGER-001 | ORDER-001／CONC-001 |
 | 原子預扣 | HOLD-001 | CONC-001 |
 
+## 風險情境測試（EOS `testing.md` §風險情境測試）
+
+| 種類 | Case | 測試類別 | 驗證 | 層 |
+|------|------|----------|------|----|
+| Concurrency | HOLD-001 | `InMemoryAtomicHoldServiceTest` | 併發預扣同一帳戶 → 可用額度不為負（不超賣） | 成對（unit） |
+| Concurrency | CONC-001 | `ConcurrentOrderInvariantIntegrationTest` | 自建帳戶 10000、50 筆 × 500 虛擬執行緒同時下單 → 恰 20 FILLED／30 REJECTED、可用餘額 0、Σ借＝Σ貸 | 成對（integration） |
+| Concurrency | — | — | **缺口（待補）**：`RedisLuaAtomicHoldService`（`risk.hold.mode=redis`）沒有任何測試；CONC-001 只跑預設 `memory` 模式 | — |
+| Idempotency | ORDER-003 | `OrderHappyPathIntegrationTest` | 同 `X-Idempotency-Key` 送兩次 → 皆 201、同一 orderId、狀態 FILLED | integration-only |
+| Idempotency | — | — | **缺口（待補）**：ORDER-003 沒斷言「餘額只扣一次／訂單與分錄只一筆」；同 key **併發** N 次 POST 沒有測試；`OrderService` 去重邏輯無單元層成對 | — |
+| Kafka | — | — | **N/A**：無 Kafka 依賴、無 `@KafkaListener`（撮合為同步模擬） | — |
+| Security | — | — | **N/A**：無 Spring Security／認證授權（`tradingAccountId` 由請求帶入，教學 Demo 不做身分） | — |
+
 ## Runtime Smoke／操作手冊（真開埠 ≠ check）
 
 | 項目 | 指令 | 說明 |
