@@ -56,6 +56,12 @@ risk:
   max-notional: 1000000
   rate-limit:
     per-second: 100
+  # 逾時 PENDING 回收（程序中途崩潰留下的單）：退回預扣、標 REJECTED／R_PENDING_TIMEOUT
+  recovery:
+    enabled: ${RISK_RECOVERY_ENABLED:true}
+    pending-timeout: ${RISK_RECOVERY_PENDING_TIMEOUT:PT2M}   # 須大於正常下單最長耗時（含同鍵輪詢約 5 秒）
+    sweep-interval: ${RISK_RECOVERY_SWEEP_INTERVAL:PT30S}
+    batch-size: 100
   ref-prices:
     AAPL: 180.00
     TSLA: 250.00

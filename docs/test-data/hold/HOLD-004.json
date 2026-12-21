@@ -1,0 +1,13 @@
+{
+  "_case": "HOLD-004：帶憑證（holdRef）的預扣可退回且只退一次；重複退回／併發退回／結清後退回都不會多退；同憑證重複預扣不會扣第二次",
+  "accountId": 9004,
+  "initialAvailable": "10000.0000",
+  "holdRef": "hold4-ref",
+  "holdAmount": "500.0000",
+  "expectedAfterHold": "9500.0000",
+  "expectedAfterRelease": "10000.0000",
+  "releaseAttempts": 3,
+  "concurrentReleasers": 8,
+  "settledRef": "hold4-settled",
+  "expectedAfterSettle": "9500.0000"
+}

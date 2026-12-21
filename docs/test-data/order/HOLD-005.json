@@ -1,0 +1,15 @@
+{
+  "_case": "HOLD-005：中途崩潰留下的逾時 PENDING → 回收退回預扣並標 REJECTED／R_PENDING_TIMEOUT；未逾時的 PENDING 不動；崩潰在預扣前（無憑證）只改狀態不多退；併發回收與重跑都只退一次",
+  "accountCodePrefix": "HOLD5-",
+  "initialFunds": "10000.0000",
+  "symbol": "FUND",
+  "quantity": "1",
+  "price": "500.00",
+  "holdAmount": "500.0000",
+  "staleAgeSeconds": 600,
+  "concurrentSweepers": 4,
+  "expectedAvailableBeforeRecovery": "9000.0000",
+  "expectedRecovered": 2,
+  "expectedAvailableAfterRecovery": "9500.0000",
+  "expectedRejectCode": "R_PENDING_TIMEOUT"
+}

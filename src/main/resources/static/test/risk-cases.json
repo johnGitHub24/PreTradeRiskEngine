@@ -66,6 +66,30 @@
       "bugFixed": "輸家撞唯一索引 → DataIntegrityViolationException 外漏成 500，且寫單前已先預扣；改為先以短交易 saveAndFlush 寫 PENDING 搶 key，搶到才跑風控／預扣，輸家等贏家完成後回同一結果（replayed=true）"
     },
     {
+      "caseId": "LEDGER-002",
+      "category": "Failure／Compensation",
+      "verifies": "預扣成功後過帳失敗 → 可用額度回到 10000、訂單 REJECTED／R_INTERNAL_ERROR、0 張成交分錄；同 key 重送回同一 422（memory 與 redis 兩種模式）",
+      "testClass": "OrderServiceCompensationTest／LedgerCompensationIntegrationTest／RedisLedgerCompensationIntegrationTest",
+      "runner": "僅 Gradle（需注入失敗的過帳，HTTP 無法觸發）",
+      "bugFixed": "過帳失敗時 DB 回滾但記憶體／Redis 預扣沒退 → 可用額度永久少 500；改以冪等鍵為預扣憑證，失敗補償鎖列後退回再標拒絕"
+    },
+    {
+      "caseId": "HOLD-004",
+      "category": "Failure／Compensation",
+      "verifies": "憑證預扣退回只兌現一次（循序 3 次、8 執行緒併發、結清後、從未預扣）；memory＋redis（unit-layer-only）",
+      "testClass": "InMemoryAtomicHoldServiceTest／RedisLuaAtomicHoldServiceTest",
+      "runner": "僅 Gradle",
+      "bugFixed": ""
+    },
+    {
+      "caseId": "HOLD-005",
+      "category": "Crash Recovery",
+      "verifies": "逾時 PENDING（有／無預扣）4 執行緒同時清掃 → 合計收 2 筆、可用 9000→9500、未逾時的單不動；重跑收 0 筆",
+      "testClass": "PendingOrderRecoveryServiceTest／PendingOrderRecoveryIntegrationTest",
+      "runner": "僅 Gradle（需偽造逾時 PENDING）",
+      "bugFixed": "程序中途崩潰 → 訂單永久 PENDING（同 key 一直 409）且預扣不退；新增逾時回收（啟動＋定時），鎖列重驗後退回、標 R_PENDING_TIMEOUT"
+    },
+    {
       "caseId": "—",
       "category": "Kafka",
       "verifies": "N/A：無 Kafka 依賴、無 @KafkaListener（撮合為同步模擬）",

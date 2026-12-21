@@ -4,6 +4,7 @@ import com.trading.riskledger.account.TradingAccount;
 import com.trading.riskledger.account.TradingAccountRepository;
 import com.trading.riskledger.config.OrderMetrics;
 import com.trading.riskledger.config.RiskProperties;
+import com.trading.riskledger.hold.AtomicHoldService;
 import com.trading.riskledger.ledger.JournalEntryRepository;
 import com.trading.riskledger.ledger.LedgerPostingService;
 import com.trading.riskledger.matching.SimulatedMatchingEngine;
@@ -63,7 +64,7 @@ class OrderServiceIdempotencyTest {
         ledger = mock(LedgerPostingService.class);
         service = new OrderService(accounts, orders, mock(RiskRejectLogRepository.class), journals,
                 riskGuard, matching, ledger, mock(OrderMetrics.class), new RiskProperties(),
-                mock(PlatformTransactionManager.class), mock(EntityManager.class));
+                mock(AtomicHoldService.class), mock(PlatformTransactionManager.class), mock(EntityManager.class));
         when(accounts.findById(ACCOUNT_ID)).thenReturn(Optional.of(mock(TradingAccount.class)));
         when(journals.findFirstByOrderId(any())).thenReturn(Optional.empty());
     }

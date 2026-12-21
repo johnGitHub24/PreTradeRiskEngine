@@ -3,6 +3,7 @@ package com.trading.riskledger.order;
 import com.trading.riskledger.account.TradingAccountRepository;
 import com.trading.riskledger.config.OrderMetrics;
 import com.trading.riskledger.config.RiskProperties;
+import com.trading.riskledger.hold.AtomicHoldService;
 import com.trading.riskledger.ledger.JournalEntry;
 import com.trading.riskledger.ledger.JournalEntryRepository;
 import com.trading.riskledger.ledger.LedgerPostingService;
@@ -18,6 +19,8 @@ import com.trading.riskledger.risk.RiskRejectLogRepository;
 import com.trading.riskledger.risk.RiskRejectedException;
 import com.trading.riskledger.risk.chain.IdempotencyRule;
 import jakarta.persistence.EntityManager;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.stereotype.Service;
@@ -44,6 +47,9 @@ import java.util.Optional;
  *       再輪詢到第一筆離開 PENDING 後回傳它。</li>
  *   <li><b>拒單也要提交</b>：風控拒絕不在交易內往外丟例外（會回滾稽核紀錄），而是把佔位單改成 REJECTED、
  *       寫 risk_reject_log、提交後才丟 {@link RiskRejectedException}（HTTP 422）。</li>
+ *   <li><b>預扣不在交易內，失敗要補償</b>：第二個交易一律先鎖佔位單；過帳等非業務失敗時另開交易鎖列、
+ *       憑冪等鍵退回預扣、再標 {@code R_INTERNAL_ERROR}（LEDGER-002）。程序直接崩潰來不及補償的 PENDING，
+ *       由 {@link PendingOrderRecoveryService} 逾時回收（HOLD-005）；三條路對同一列互斥。</li>
  * </ul>
  * 【概念】冪等＝同一個業務意圖重送 N 次，帳上只發生一次。重送拿到的是第一次的結果（成交回 201、拒單回 422），
  * 預扣額度、訂單、分錄都只有一份；回應帶 {@code replayed=true} 讓前台分辨。
@@ -52,6 +58,8 @@ import java.util.Optional;
 public class OrderService {
 
     /** 撞冪等鍵後等待第一筆提交的輪詢間隔與次數（合計約 5 秒）。 */
+    private static final Logger log = LoggerFactory.getLogger(OrderService.class);
+
     private static final Duration REPLAY_POLL_INTERVAL = Duration.ofMillis(50);
     private static final int REPLAY_POLL_ATTEMPTS = 100;
     /** 佔位單處理中遇到非業務例外時寫入的拒絕碼。 */
@@ -66,6 +74,7 @@ public class OrderService {
     private final LedgerPostingService ledgerPostingService;
     private final OrderMetrics orderMetrics;
     private final RiskProperties riskProperties;
+    private final AtomicHoldService atomicHoldService;
     private final TransactionTemplate transactionTemplate;
     private final EntityManager entityManager;
 
@@ -78,6 +87,7 @@ public class OrderService {
                         LedgerPostingService ledgerPostingService,
                         OrderMetrics orderMetrics,
                         RiskProperties riskProperties,
+                        AtomicHoldService atomicHoldService,
                         PlatformTransactionManager transactionManager,
                         EntityManager entityManager) {
         this.tradingAccountRepository = tradingAccountRepository;
@@ -89,6 +99,7 @@ public class OrderService {
         this.ledgerPostingService = ledgerPostingService;
         this.orderMetrics = orderMetrics;
         this.riskProperties = riskProperties;
+        this.atomicHoldService = atomicHoldService;
         this.transactionTemplate = new TransactionTemplate(transactionManager);
         this.entityManager = entityManager;
     }
@@ -128,13 +139,13 @@ public class OrderService {
             return replay(awaitSettled(idempotencyKey));
         }
 
-        // 步驟 3：第二個交易「風控（含預扣）→ 撮合 → 過帳」，把佔位單改成終態
+        // 步驟 3：第二個交易「鎖佔位單 → 風控（含預扣）→ 撮合 → 過帳」，把佔位單改成終態
         PlacementOutcome outcome;
         try {
             outcome = transactionTemplate.execute(status -> settle(orderId, request, idempotencyKey, notional));
         } catch (RuntimeException unexpected) {
-            // 非業務失敗（例：過帳不平）：佔位單標成拒絕，避免同鍵永遠卡 PENDING；再把原例外往外丟
-            markFailed(orderId, unexpected);
+            // 非業務失敗（例：過帳中途失敗）：DB 已回滾但預扣不在交易內 → 退回預扣並把佔位單收成拒絕，再把原例外往外丟
+            compensateFailure(orderId, unexpected);
             throw unexpected;
         }
 
@@ -142,6 +153,8 @@ public class OrderService {
         if (outcome.rejection() != null) {
             throw outcome.rejection();
         }
+        // 步驟 5：成交已提交 → 預扣憑證結清（錢已花掉，不可再被退回）；失敗只留下一張不會被用到的憑證
+        settleHoldQuietly(request.tradingAccountId(), idempotencyKey);
         return outcome.response();
     }
 
@@ -159,9 +172,13 @@ public class OrderService {
      * 第二個交易：已佔到鍵的請求才會進來。回傳結果物件而不是丟例外，讓拒單與成交都能正常提交。
      */
     private PlacementOutcome settle(Long orderId, OrderRequest request, String idempotencyKey, BigDecimal notional) {
-        // (a) 取回佔位單（同交易內的受管實體，後面改狀態靠 dirty checking 寫回）
-        OrderRecord order = orderRecordRepository.findById(orderId)
+        // (a) 鎖住佔位單（SELECT … FOR UPDATE，持有到本交易結束）；後面改狀態靠 dirty checking 寫回。
+        //     逾時回收也鎖同一列：它若先收掉這張單，這裡看到的就不是 PENDING，直接回它的拒絕結果、不預扣
+        OrderRecord order = orderRecordRepository.findByIdForUpdate(orderId)
                 .orElseThrow(() -> new IllegalStateException("claimed order vanished: " + orderId));
+        if (order.getStatus() != OrderStatus.PENDING) {
+            return PlacementOutcome.rejected(new RiskRejectedException(order.getRejectCode(), order.getRejectReason()));
+        }
 
         // (b) 風控責任鏈（最後一關 AtomicHoldRule 會原子預扣可用額度）
         RiskContext ctx = new RiskContext(
@@ -190,14 +207,43 @@ public class OrderService {
     }
 
     /**
-     * 佔位單處理過程中發生非業務例外：另開交易把它標成拒絕（R_INTERNAL_ERROR），同鍵重送會拿到 422 而不是無限等待。
+     * 失敗補償：第二個交易丟出非業務例外（例：過帳寫到一半失敗）後，退回預扣並把佔位單收成 REJECTED（R_INTERNAL_ERROR）。
+     * <p>【技巧】
+     * <ul>
+     *   <li>另開交易並先鎖列，與逾時回收互斥；只有鎖到時仍是 PENDING 才動作，已被回收（或已成交）就什麼都不做。</li>
+     *   <li>退回在改狀態<b>之前</b>、且在同一交易內：退回失敗（例：Redis 斷線）→ 交易回滾、單維持 PENDING，
+     *       交給逾時回收重試；改狀態提交失敗 → 錢已退、單仍 PENDING，回收時退回是空操作，只補改狀態。</li>
+     *   <li>退回憑證＝冪等鍵；例外若發生在預扣之前（風控規則本身出錯），沒有憑證，退回是空操作，不會多退。</li>
+     * </ul>
+     * <p>【概念】預扣在 DB 交易之外（記憶體／Redis），DB 回滾撤不掉它；不補償，可用額度會永久少一筆（LEDGER-002）。
+     * 補償本身再失敗只附加到原例外，呼叫端仍拿到最初的失敗原因。
      */
-    private void markFailed(Long orderId, RuntimeException cause) {
+    private void compensateFailure(Long orderId, RuntimeException cause) {
         try {
-            transactionTemplate.executeWithoutResult(status -> orderRecordRepository.findById(orderId)
-                    .ifPresent(o -> o.markRejected(INTERNAL_ERROR_CODE, "order processing failed: " + cause.getClass().getSimpleName())));
+            transactionTemplate.executeWithoutResult(status -> {
+                // (a) 鎖列重讀：回收已先收掉（REJECTED）或狀態不明時不重複處理
+                OrderRecord order = orderRecordRepository.findByIdForUpdate(orderId).orElse(null);
+                if (order == null || order.getStatus() != OrderStatus.PENDING) {
+                    return;
+                }
+                // (b) 憑冪等鍵退回預扣（冪等：沒扣過或已退過都回 false）
+                atomicHoldService.releaseHold(order.getTradingAccountId(), order.getIdempotencyKey());
+                // (c) 收成終態，同鍵重送拿到 422 而不是無限等待
+                order.markRejected(INTERNAL_ERROR_CODE, "order processing failed: " + cause.getClass().getSimpleName());
+            });
         } catch (RuntimeException suppressed) {
             cause.addSuppressed(suppressed);
+        }
+    }
+
+    /**
+     * 成交提交後結清預扣憑證。失敗不影響已成交的結果：憑證只會被 PENDING 的補償／回收拿來退錢，FILLED 單永遠用不到它。
+     */
+    private void settleHoldQuietly(Long tradingAccountId, String idempotencyKey) {
+        try {
+            atomicHoldService.settleHold(tradingAccountId, idempotencyKey);
+        } catch (RuntimeException ex) {
+            log.warn("settle hold ref failed (harmless, order already FILLED): key={}", idempotencyKey, ex);
         }
     }
 

@@ -20,6 +20,9 @@ risk:
   fat-finger:
     max-deviation-pct: 0.10
   max-notional: 1000000
+  # 關掉啟動／定時清掃，HOLD-005 由測試手動觸發（回收服務本身仍會載入）
+  recovery:
+    enabled: false
   ref-prices:
     AAPL: 180.00
     TSLA: 250.00

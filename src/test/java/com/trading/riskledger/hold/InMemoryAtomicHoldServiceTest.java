@@ -1,5 +1,7 @@
 package com.trading.riskledger.hold;
 
+import com.trading.riskledger.support.HoldRefContract;
+import com.trading.riskledger.support.RiskTestFixtures;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -12,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Case HOLD-001：原子預扣在併發下不超賣。
+ * Case HOLD-001：原子預扣在併發下不超賣；HOLD-004：預扣憑證退回冪等。
  */
 class InMemoryAtomicHoldServiceTest {
 
@@ -49,5 +51,13 @@ class InMemoryAtomicHoldServiceTest {
         assertEquals(20, success.get());
         assertEquals(0, hold.getAvailable(1L).compareTo(BigDecimal.ZERO));
         assertTrue(hold.getAvailable(1L).signum() == 0);
+    }
+
+    /**
+     * Case HOLD-004（memory）：預扣憑證只兌現一次；與 Redis 版共用 {@link HoldRefContract}。
+     */
+    @Test
+    void hold004_releaseByRefIsIdempotent() throws Exception {
+        HoldRefContract.verify(new InMemoryAtomicHoldService(), RiskTestFixtures.load("hold", "HOLD-004"));
     }
 }

@@ -61,3 +61,5 @@ CREATE TABLE IF NOT EXISTS risk_reject_log (
 
 CREATE INDEX IF NOT EXISTS idx_ledger_line_journal ON ledger_line(journal_entry_id);
 CREATE INDEX IF NOT EXISTS idx_order_account ON order_record(trading_account_id);
+-- 逾時 PENDING 回收掃描：status = 'PENDING' AND created_at < 門檻
+CREATE INDEX IF NOT EXISTS idx_order_status_created ON order_record(status, created_at);

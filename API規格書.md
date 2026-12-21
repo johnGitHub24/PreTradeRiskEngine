@@ -29,7 +29,7 @@ Request：
 | 422 | 風控拒絕（`ruleCode`：`R_FAT_FINGER`／`R_INSUFFICIENT_FUNDS`／…）；**被拒的 key 重送回同一 422**（不重跑風控） |
 | 409 | `Idempotency Key In Progress`：同 key 的第一筆仍在處理中且等待逾時（約 5 秒），稍後以同 key 重送即可 |
 | 400 | 驗證失敗 |
-| 500 | 處理中途意外失敗：訂單標記 `R_INTERNAL_ERROR`（`status=REJECTED`），同 key 重送回 422 該碼 |
+| 500 | 處理中途意外失敗（例：過帳失敗）：**已預扣的額度退回**，訂單標記 `R_INTERNAL_ERROR`（`status=REJECTED`），同 key 重送回 422 該碼 |
 
 Response 欄位（節錄）：`orderId`、`status`（`PENDING`／`FILLED`／`REJECTED`）、`journalEntryId`、`demoTrace`、`replayed`。
 
@@ -40,6 +40,8 @@ Response 欄位（節錄）：`orderId`、`status`（`PENDING`／`FILLED`／`REJ
 3. 舊行為差異：以前被拒的 key 重送回 201＋REJECTED body，現改回 422；以前併發同 key 可能 500。
 
 `GET /api/v1/orders` 可能短暫看到 `status=PENDING` 的訂單。
+
+**逾時 PENDING 回收（契約變更）：** 程序中途崩潰留下的 `PENDING`，超過 `risk.recovery.pending-timeout`（預設 `PT2M`）後由背景回收（啟動時一次＋每 `risk.recovery.sweep-interval`，預設 `PT30S`）：退回預扣、改為 `status=REJECTED`／`rejectCode=R_PENDING_TIMEOUT`。之後同 key 重送回 422 `R_PENDING_TIMEOUT`（以前會一直 409）。新的設定鍵：`risk.recovery.enabled`／`pending-timeout`／`sweep-interval`／`batch-size`（環境變數 `RISK_RECOVERY_ENABLED`／`RISK_RECOVERY_PENDING_TIMEOUT`／`RISK_RECOVERY_SWEEP_INTERVAL`）。
 
 ## GET /api/v1/orders?tradingAccountId=
 

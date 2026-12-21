@@ -1,0 +1,12 @@
+{
+  "_case": "LEDGER-002：預扣成功後過帳失敗 → 補償退回預扣（可用額度回到初始）、訂單終態 REJECTED／R_INTERNAL_ERROR（不留 PENDING）、無成交分錄；memory 與 redis 兩種模式",
+  "accountCodePrefix": "LED2-",
+  "initialFunds": "10000.0000",
+  "symbol": "FUND",
+  "quantity": "1",
+  "price": "500.00",
+  "expectedAvailable": "10000.0000",
+  "expectedStatus": "REJECTED",
+  "expectedRejectCode": "R_INTERNAL_ERROR",
+  "expectedJournals": 0
+}

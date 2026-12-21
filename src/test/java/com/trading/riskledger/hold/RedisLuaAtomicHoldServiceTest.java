@@ -1,6 +1,7 @@
 package com.trading.riskledger.hold;
 
 import com.trading.riskledger.support.EmbeddedRedis;
+import com.trading.riskledger.support.HoldRefContract;
 import com.trading.riskledger.support.RiskTestFixtures;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -30,8 +31,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  * 但腳本內的數字是 double，金額若不以整數最小單位存，會在大額時悄悄丟掉小數位（HOLD-003）。
  * <p>【成對】HOLD-002 ↔ CONC-002（{@code RedisHoldConcurrencyIntegrationTest}）；
  * HOLD-003 unit-layer-only：精度只取決於本類別的腳本與序列化，整合層走的是同一個方法，再測一次不增加覆蓋。
+ * HOLD-004 與 memory 版共用 {@link HoldRefContract}；整合層由 LEDGER-002（redis）走同一退回腳本。
  */
-@DisplayName("Redis Lua atomic hold (HOLD-002/003)")
+@DisplayName("Redis Lua atomic hold (HOLD-002/003/004)")
 class RedisLuaAtomicHoldServiceTest {
 
     private static EmbeddedRedis redis;
@@ -119,5 +121,11 @@ class RedisLuaAtomicHoldServiceTest {
         // 剛好等於可用額度可以扣光
         assertThat(holdService.tryHold(accountId, expected)).isTrue();
         assertThat(holdService.getAvailable(accountId)).isEqualByComparingTo(BigDecimal.ZERO);
+    }
+
+    @Test
+    @DisplayName("HOLD-004: hold by ref is released exactly once (sequential, concurrent, after settle, never held)")
+    void hold004_releaseByRefIsIdempotent() throws Exception {
+        HoldRefContract.verify(holdService, RiskTestFixtures.load("hold", "HOLD-004"));
     }
 }
